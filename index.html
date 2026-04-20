@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geoportal Urbano Pro</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand__icon">GP</div>
+        <div>
+          <h1>Geoportal Urbano</h1>
+          <p>Visor territorial moderno</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Estado</h2>
+          <span class="badge badge--live">Activo</span>
+        </div>
+        <div id="status" class="status-card">Cargando aplicación...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Capas</h2>
+        </div>
+        <div id="layers" class="layers-list"></div>
+        <div class="legend">
+          <div class="legend__title">Leyenda rápida</div>
+          <div class="legend__item"><span class="legend__swatch swatch--agua"></span>Agua potable</div>
+          <div class="legend__item"><span class="legend__swatch swatch--alcantarillado"></span>Alcantarillado</div>
+          <div class="legend__item"><span class="legend__swatch swatch--barrios"></span>Barrios</div>
+          <div class="legend__item"><span class="legend__swatch swatch--bomberos"></span>Bomberos</div>
+          <div class="legend__item"><span class="legend__swatch swatch--policia"></span>Policía</div>
+          <div class="legend__item"><span class="legend__swatch swatch--salud"></span>Salud</div>
+          <div class="legend__item"><span class="legend__swatch swatch--reportes"></span>Reportes ciudadanos</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Buscar barrio</h2>
+        </div>
+        <input id="searchBarrio" class="input" type="text" placeholder="Escribe un barrio...">
+        <div id="resultadosBarrio" class="search-results"></div>
+        <div id="infoBarrio" class="info-card">
+          Selecciona un barrio para ver la longitud de alcantarillado y la disponibilidad de bomberos, policía y salud.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Punto seleccionado</h2>
+        </div>
+        <div id="clickCoords" class="mono-card">Haz clic en el mapa para ver coordenadas.</div>
+        <div id="clickDistances" class="info-card">Haz clic para calcular distancias a bomberos, policía y salud.</div>
+        <div class="button-row">
+          <a id="btnGoogleMaps" class="btn btn--soft hidden" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          <a id="btnStreetView" class="btn btn--soft hidden" href="#" target="_blank" rel="noopener noreferrer">Street View</a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Nuevo reporte</h2>
+          <span class="badge">Ciudadano</span>
+        </div>
+
+        <div class="field">
+          <label for="repNombre">Nombre</label>
+          <input id="repNombre" class="input" type="text" placeholder="Nombre del usuario">
+        </div>
+
+        <div class="field">
+          <label for="repTipo">Tipo de requerimiento</label>
+          <select id="repTipo" class="input">
+            <option value="">Seleccione</option>
+            <option>Agua potable</option>
+            <option>Alcantarillado</option>
+            <option>Vía pública</option>
+            <option>Seguridad</option>
+            <option>Salud</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="repComentarios">Comentarios</label>
+          <textarea id="repComentarios" class="textarea" placeholder="Describe el reporte"></textarea>
+        </div>
+
+        <div class="grid-two">
+          <div class="field">
+            <label for="repLat">Latitud</label>
+            <input id="repLat" class="input" type="number" step="any" placeholder="Latitud">
+          </div>
+          <div class="field">
+            <label for="repLng">Longitud</label>
+            <input id="repLng" class="input" type="number" step="any" placeholder="Longitud">
+          </div>
+        </div>
+
+        <div class="button-stack">
+          <button id="btnMiUbicacion" class="btn btn--soft" type="button">Usar mi ubicación</button>
+          <button id="btnSeleccionMapa" class="btn btn--soft" type="button">Seleccionar punto en mapa</button>
+          <button id="btnGuardarReporte" class="btn btn--primary" type="button">Guardar reporte</button>
+        </div>
+
+        <div id="reporteHint" class="helper-text">
+          Puedes usar tu ubicación o seleccionar un punto directamente en el mapa.
+        </div>
+      </section>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <button id="toggleSidebar" class="topbar__toggle" type="button" aria-label="Mostrar u ocultar panel">
+          <span class="toggle-lines">☰</span>
+        </button>
+        <div class="topbar__title">
+          <h2>Visor cartográfico</h2>
+          <p>Explora capas, barrios y reportes ciudadanos</p>
+        </div>
+      </header>
+
+      <div class="map-wrapper">
+        <div id="map"></div>
+        <div id="contextMenu" class="context-menu hidden">
+          <button id="ctxCoords" type="button">Usar este punto</button>
+          <button id="ctxGoogleMaps" type="button">Abrir en Google Maps</button>
+          <button id="ctxStreetView" type="button">Abrir Street View</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
